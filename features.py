@@ -47,6 +47,16 @@ def eng_perf_key(df):
     return df
 
 
+@feature("eng_burn_key")
+def eng_burn_key(df):
+    # 「熱意×燃え尽き度」(どちらも整数部分)のグループを作る。例: 熱意6.3・燃え尽き度4.1 → 604
+    # target_encode と一緒に使う
+    e = (df["engagement_score"] + 1e-9).astype(int)
+    b = (df["burnout_score"] + 1e-9).astype(int)
+    df["_eng_burn"] = e * 100 + b
+    return df
+
+
 def target_encode(Xtr, ytr, others, cols, seed=42, n_inner=5):
     """fold内ターゲットエンコーディング。cols = {列名: ならしの強さ}。
 
