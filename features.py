@@ -39,6 +39,14 @@ def burnout_step(df):
     return df
 
 
+@feature("eng_perf_key")
+def eng_perf_key(df):
+    # EDA問い5: 評価の効き方が熱意で変わる → 「熱意(0.1刻み)×業績評価」のグループを作る
+    # 例: 熱意6.3・評価2 → 632。target_encode と一緒に使う
+    df["_eng_perf"] = (df["engagement_score"] * 10).round().astype(int) * 10 + df["performance_rating"]
+    return df
+
+
 def target_encode(Xtr, ytr, others, cols, seed=42, n_inner=5):
     """fold内ターゲットエンコーディング。cols = {列名: ならしの強さ}。
 
@@ -62,4 +70,7 @@ def target_encode(Xtr, ytr, others, cols, seed=42, n_inner=5):
         for o in others:
             o[f"{c}_te"] = enc(Xtr[c], ytr, o[c], s)
         Xtr[f"{c}_te"] = col
+    # "_" で始まる列はグループ分け専用。割合に置きかえたらモデルには渡さない
+    keys = [c for c in cols if c.startswith("_")]
+    Xtr, others = Xtr.drop(columns=keys), [o.drop(columns=keys) for o in others]
     return Xtr, others[0], others[1]

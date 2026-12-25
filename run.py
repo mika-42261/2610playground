@@ -58,7 +58,7 @@ def main(exp_id):
         "cv": round(cv, 5),
         "lb": "",  # 提出後に手入力
         "model": cfg["model"],
-        "n_features": X.shape[1] + len(te),
+        "n_features": Xtr.shape[1],
         "note": cfg.get("note", ""),
         "config": json.dumps(cfg, ensure_ascii=False),
     }])
