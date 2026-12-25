@@ -12,9 +12,11 @@
 - ラベル: `Yes` / `No`(公式Dataページ)→ configの `positive` は `"Yes"`
 - 行数: test 299,867(公式)/ train 699,689
 
-## カラム(27特徴量。参加者の公開リポジトリより。自分のデータでは未確認)
+## カラム(27特徴量。train.csvで確認済み)
 - 数値(20): age, job_level, monthly_income, stock_option_level, salary_hike_pct, years_at_company, total_working_years, years_since_promotion, num_prior_companies, commute_minutes, overtime_hours_per_week, business_travel_days_per_year, training_hours, manager_support_score, burnout_score, engagement_score, work_life_balance_score, performance_rating, last_review_score, perceived_ai_job_risk
 - カテゴリ(7): gender, marital_status, education_level, department, job_role, work_mode, uses_ai_tools_at_work
 
 ## 確認すること(EDAで埋める)
-- カラム名・型・欠損・外れ値
+- 欠損: train/testともなし(確認済み)
+- 陽性(Yes)の割合: 17.79%(確認済み)
+- 外れ値
