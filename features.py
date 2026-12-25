@@ -65,6 +65,30 @@ def commute_mode_key(df):
     return df
 
 
+@feature("orig_pred")
+def orig_pred(df):
+    # 元データ(5,000人)だけで学習したロジスティック回帰の予測確率を列に足す
+    # コンペのtrainの正解は使わないので、fold間のリークはない
+    # Kaggleでは uditjain13/employee-attrition-and-hr-analytics-2026 をNotebookに追加しておく
+    import glob
+
+    import pandas as pd
+    from models import make_model
+
+    path = glob.glob("/kaggle/input/**/employee_attrition_hr_2026.csv", recursive=True)
+    path = path or glob.glob("/kaggle/input/*/employee_attrition_hr_2026.csv")
+    orig = pd.read_csv(path[0])
+    cols = [c for c in orig.columns if c not in ("employee_id", "attrition")]
+    A, B = orig[cols].copy(), df[cols].copy()
+    for c in cols:
+        if not pd.api.types.is_numeric_dtype(A[c]):  # bool は数値扱いなのでそのまま
+            cat = pd.CategoricalDtype(sorted(set(A[c]) | set(B[c])))
+            A[c], B[c] = A[c].astype(cat), B[c].astype(cat)
+    m = make_model("logreg", {"C": 0.03, "max_iter": 1000})
+    df["orig_pred"] = m.fit(A, orig["attrition"] == "Yes").predict_proba(B)[:, 1]
+    return df
+
+
 def target_encode(Xtr, ytr, others, cols, seed=42, n_inner=5):
     """fold内ターゲットエンコーディング。cols = {列名: ならしの強さ}。
 
