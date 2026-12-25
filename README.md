@@ -1,4 +1,4 @@
-# Kaggle Playground S6E10: Predicting Airline Satisfaction
+# Kaggle Playground S6E12: Predicting Employee Attrition
 
 評価指標: ROC-AUC / 詳細は `competition.md`、作業ルールは `CLAUDE.md`
 

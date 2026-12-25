@@ -33,7 +33,7 @@ def main(exp_ids):
     w = res.x
     print("weights:", dict(zip(exp_ids, w.round(3))), "| OOF", round(sign * res.fun, 5))
 
-    # 提出形式: id,satisfaction(確率)
+    # 提出形式: id,attrition(確率)
     sub = pd.DataFrame({cfg["id_col"]: test[cfg["id_col"]], cfg["target"]: T @ w})
     sub.to_csv("submission.csv", index=False)
 
