@@ -1,0 +1,16 @@
+# コンペ情報は competition.md を参照
+train_path: /kaggle/input/playground-series-s6e12/train.csv
+test_path: /kaggle/input/playground-series-s6e12/test.csv
+id_col: id
+target: attrition
+positive: "Yes"  # 引用符必須(YAMLでは Yes が true になる)
+metric: auc
+n_splits: 5
+seed: 42
+features: [burnout_int]
+model: lgbm
+params:
+  n_estimators: 500
+  learning_rate: 0.05
+  verbose: -1
+note: burnout_scoreの整数部分を追加
