@@ -1,4 +1,7 @@
 """特徴量は関数1つ=1施策。@feature で登録し、configの features に名前を書いてON/OFFする。"""
+import numpy as np
+from sklearn.model_selection import StratifiedKFold
+
 REGISTRY = {}
 
 
@@ -34,3 +37,29 @@ def burnout_step(df):
     # burnout_int をカテゴリとして扱う版。線形モデルが整数ごとの段差を表せるようにする
     df["burnout_step"] = (df["burnout_score"] + 1e-9).astype(int).astype(str)
     return df
+
+
+def target_encode(Xtr, ytr, others, cols, seed=42, n_inner=5):
+    """fold内ターゲットエンコーディング。cols = {列名: ならしの強さ}。
+
+    - 学習行: 学習データをさらに分割し、自分を含まない行だけで割合を計算する(リーク防止)
+    - others(検証・test): 学習データ全体で計算する
+    - ならし: 全体平均の人を「強さ」人ぶん足してから割合を計算する
+    """
+    Xtr, others = Xtr.copy(), [o.copy() for o in others]
+    inner = list(StratifiedKFold(n_inner, shuffle=True, random_state=seed).split(Xtr, ytr))
+
+    def enc(key, y, target, s):
+        prior = y.mean()
+        g = key.to_frame("k").assign(y=y).groupby("k", observed=True)["y"].agg(["sum", "size"])
+        rate = (g["sum"] + s * prior) / (g["size"] + s)
+        return target.map(rate).astype(float).fillna(prior).values
+
+    for c, s in cols.items():
+        col = np.zeros(len(Xtr))
+        for a, b in inner:
+            col[b] = enc(Xtr[c].iloc[a], ytr[a], Xtr[c].iloc[b], s)
+        for o in others:
+            o[f"{c}_te"] = enc(Xtr[c], ytr, o[c], s)
+        Xtr[f"{c}_te"] = col
+    return Xtr, others[0], others[1]

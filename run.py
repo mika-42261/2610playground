@@ -7,7 +7,7 @@ import pandas as pd
 import yaml
 
 from cv import get_folds
-from features import build
+from features import build, target_encode
 from metrics import score
 from models import make_model
 
@@ -34,12 +34,16 @@ def main(exp_id):
     folds = get_folds(y, cfg["n_splits"], cfg["seed"])
     oof = np.zeros(len(X))
     pred = np.zeros(len(Xt))
+    te = cfg.get("target_encode") or {}  # {列名: ならしの強さ}。書いたときだけ使う
     for k in range(cfg["n_splits"]):
         tr, va = folds != k, folds == k
+        Xtr, Xva, Xte = X[tr], X[va], Xt
+        if te:
+            Xtr, Xva, Xte = target_encode(Xtr, y[tr], [Xva, Xte], te, cfg["seed"])
         m = make_model(cfg["model"], cfg["params"])
-        m.fit(X[tr], y[tr])
-        oof[va] = m.predict_proba(X[va])[:, 1]
-        pred += m.predict_proba(Xt)[:, 1] / cfg["n_splits"]
+        m.fit(Xtr, y[tr])
+        oof[va] = m.predict_proba(Xva)[:, 1]
+        pred += m.predict_proba(Xte)[:, 1] / cfg["n_splits"]
 
     cv = score(cfg["metric"], y, oof)
     out = Path(f"outputs/{exp_id}")
@@ -54,7 +58,7 @@ def main(exp_id):
         "cv": round(cv, 5),
         "lb": "",  # 提出後に手入力
         "model": cfg["model"],
-        "n_features": X.shape[1],
+        "n_features": X.shape[1] + len(te),
         "note": cfg.get("note", ""),
         "config": json.dumps(cfg, ensure_ascii=False),
     }])
