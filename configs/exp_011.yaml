@@ -1,0 +1,25 @@
+# コンペ情報は competition.md を参照
+train_path: /kaggle/input/playground-series-s6e12/train.csv
+test_path: /kaggle/input/playground-series-s6e12/test.csv
+id_col: id
+target: attrition
+positive: "Yes"  # 引用符必須(YAMLでは Yes が true になる)
+metric: auc
+n_splits: 5
+seed: 42
+features: [eng_perf_key]
+target_encode: {monthly_income: 20, _eng_perf: 20, age: 20, job_level: 20, stock_option_level: 20, salary_hike_pct: 20, years_at_company: 20, total_working_years: 20, years_since_promotion: 20, num_prior_companies: 20, commute_minutes: 20, overtime_hours_per_week: 20, business_travel_days_per_year: 20, training_hours: 20, manager_support_score: 20, burnout_score: 20, engagement_score: 20, work_life_balance_score: 20, performance_rating: 20, last_review_score: 20, perceived_ai_job_risk: 20, gender: 20, marital_status: 20, education_level: 20, department: 20, job_role: 20, work_mode: 20, uses_ai_tools_at_work: 20}
+model: lgbm
+params:
+  n_estimators: 1100
+  learning_rate: 0.1
+  num_leaves: 4
+  colsample_bytree: 0.4
+  random_state: 42
+  n_jobs: 2
+  verbose: -1
+  min_child_samples: 500
+  reg_lambda: 20
+  cat_smooth: 100
+  min_data_per_group: 500
+note: exp_008+残りの全26列のターゲットエンコーディング

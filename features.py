@@ -57,6 +57,14 @@ def eng_burn_key(df):
     return df
 
 
+@feature("commute_mode_key")
+def commute_mode_key(df):
+    # 「通勤時間(1分ごと)×勤務形態」のグループを作る。例: 39分・Onsite → "39_Onsite"
+    # target_encode と一緒に使う
+    df["_commute_mode"] = df["commute_minutes"].astype(str) + "_" + df["work_mode"].astype(str)
+    return df
+
+
 def target_encode(Xtr, ytr, others, cols, seed=42, n_inner=5):
     """fold内ターゲットエンコーディング。cols = {列名: ならしの強さ}。
 
