@@ -8,7 +8,13 @@
 - 期間: 2026-12-01 開始 / 2026-12-31 23:59 UTC 締切(日本時間 2027-01-01 08:59。参加・チーム統合・最終提出とも同じ)
 - データ: 合成データ(実データから生成)。実データとの分布のズレに注意
 - 賞: Kaggleグッズ(学習目的が中心)
+- 元データ: Employee Attrition & HR Analytics 2026 Dataset(分布は近いが同一ではない)
+- ラベル: `Yes` / `No`(公式Dataページ)→ configの `positive` は `"Yes"`
+- 行数: test 299,867(公式)/ train 699,689
+
+## カラム(27特徴量。参加者の公開リポジトリより。自分のデータでは未確認)
+- 数値(20): age, job_level, monthly_income, stock_option_level, salary_hike_pct, years_at_company, total_working_years, years_since_promotion, num_prior_companies, commute_minutes, overtime_hours_per_week, business_travel_days_per_year, training_hours, manager_support_score, burnout_score, engagement_score, work_life_balance_score, performance_rating, last_review_score, perceived_ai_job_risk
+- カテゴリ(7): gender, marital_status, education_level, department, job_role, work_mode, uses_ai_tools_at_work
 
 ## 確認すること(EDAで埋める)
-- attrition の値の種類(陽性ラベルはどれか)→ configの `positive`(参加者の公開コードでは `Yes`/`No`。自分のデータでは未確認)
-- 欠損・カテゴリ列・外れ値
+- カラム名・型・欠損・外れ値
