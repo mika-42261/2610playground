@@ -9,7 +9,16 @@ def make_model(name, params):
         from xgboost import XGBClassifier
         return XGBClassifier(**params)
     if name == "logreg":
-        # 数値化(エンコード・標準化)が必要。必要になったらここに前処理を足す
+        # カテゴリ・bool列はone-hot、数値列は標準化してから学習する
+        from sklearn.compose import make_column_selector, make_column_transformer
         from sklearn.linear_model import LogisticRegression
-        return LogisticRegression(**params)
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import OneHotEncoder, StandardScaler
+        cat = ["category", "bool"]
+        pre = make_column_transformer(
+            (OneHotEncoder(handle_unknown="ignore"), make_column_selector(dtype_include=cat)),
+            (StandardScaler(), make_column_selector(dtype_exclude=cat)),
+            sparse_threshold=0,
+        )
+        return make_pipeline(pre, LogisticRegression(**params))
     raise ValueError(f"unknown model: {name}")
