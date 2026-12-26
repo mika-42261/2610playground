@@ -21,4 +21,14 @@ def make_model(name, params):
             sparse_threshold=0,
         )
         return make_pipeline(pre, LogisticRegression(**params))
+    if name == "catboost":
+        from catboost import CatBoostClassifier
+
+        class CatBoost(CatBoostClassifier):
+            # category型の列を自動でカテゴリとして渡す
+            def fit(self, X, y, **kw):
+                cat = list(X.select_dtypes("category").columns)
+                return super().fit(X, y, cat_features=cat, **kw)
+
+        return CatBoost(**params)
     raise ValueError(f"unknown model: {name}")
