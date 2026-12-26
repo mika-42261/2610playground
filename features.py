@@ -89,6 +89,16 @@ def orig_pred(df):
     return df
 
 
+@feature("drop_weak")
+def drop_weak(df):
+    # CatBoostで、シャッフルしてもAUCがほぼ下がらなかった(0.0001以下)6列を外す
+    # performance_rating を使う eng_perf_key より後ろに書くこと
+    return df.drop(columns=[
+        "education_level", "marital_status", "gender",
+        "uses_ai_tools_at_work", "performance_rating", "business_travel_days_per_year",
+    ])
+
+
 def target_encode(Xtr, ytr, others, cols, seed=42, n_inner=5):
     """fold内ターゲットエンコーディング。cols = {列名: ならしの強さ}。
 
